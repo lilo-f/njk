@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Agendamentos e Pedidos | Raven Studio</title>
+    <link rel="icon" href= "../img/raven.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Teko:wght@400;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+
+    <style>
+        :root {
+            --primary-black: #000000;
+            --secondary-black: #0a0a0a;
+            --dark-gray: #1a1a1a;
+            --light-gray: #d1d5db;
+            --soft-blue: #3b82f6;
+            --neon-blue: #00f0ff;
+            --soft-green: #22c55e;
+            --soft-red: #ef4444;
+            --soft-yellow: #f59e0b;
+            --soft-purple: #8b5cf6;
+            --font-display: 'Bebas Neue', cursive;
+            --font-body: 'Orbitron', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: radial-gradient(ellipse at bottom, #0a0a0a 0%, #000000 100%);
+            color: white;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .admin-header h1 {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            color: var(--soft-blue);
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+
+        .admin-header p {
+            color: var(--light-gray);
+            font-size: 1rem;
+        }
+
+        /* Abas */
+        .admin-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .admin-tab {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            color: var(--light-gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .admin-tab.active {
+            color: var(--soft-blue);
+            border-bottom: 3px solid var(--soft-blue);
+        }
+
+        .admin-tab:hover:not(.active) {
+            color: var(--soft-blue);
+            opacity: 0.8;
+        }
+
+        /* Tabelas */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: rgba(15, 15, 15, 0.9);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .admin-table th {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--soft-blue);
+            padding: 1rem;
+            text-align: left;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+
+        .admin-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+            vertical-align: middle;
+        }
+
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .admin-table tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        /* Estilos específicos para agendamentos */
+        .appointment-id {
+            font-family: var(--font-display);
+            color: var(--soft-blue);
+            font-size: 1.1rem;
+        }
+
+        .appointment-client {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .appointment-client-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--soft-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-black);
+            font-weight: bold;
+        }
+
+        .appointment-client-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .appointment-client-name {
+            font-weight: bold;
+        }
+
+        .appointment-client-contact {
+            font-size: 0.8rem;
+            color: var(--light-gray);
+        }
+
+        .appointment-artist {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .appointment-artist-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .appointment-artist-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .appointment-datetime {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .appointment-date {
+            font-weight: bold;
+        }
+
+        .appointment-time {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+        }
+
+        .appointment-style {
+            font-size: 0.9rem;
+        }
+
+        .appointment-budget {
+            font-family: var(--font-display);
+            color: var(--soft-blue);
+            font-size: 1.1rem;
+        }
+
+        /* Estilos específicos para pedidos */
+        .order-id {
+            font-family: var(--font-display);
+            color: var(--soft-purple);
+            font-size: 1.1rem;
+        }
+
+        .order-client {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .order-client-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--soft-purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-black);
+            font-weight: bold;
+        }
+
+        .order-client-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .order-client-name {
+            font-weight: bold;
+        }
+
+        .order-client-contact {
+            font-size: 0.8rem;
+            color: var(--light-gray);
+        }
+
+        .order-date {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .order-date-value {
+            font-weight: bold;
+        }
+
+        .order-time {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+        }
+
+        .order-total {
+            font-family: var(--font-display);
+            color: var(--soft-purple);
+            font-size: 1.1rem;
+        }
+
+        /* Status */
+        .status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .status-pendente {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: var(--soft-yellow);
+            border: 1px solid var(--soft-yellow);
+        }
+
+        .status-confirmado {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: var(--soft-blue);
+            border: 1px solid var(--soft-blue);
+        }
+
+        .status-cancelado {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--soft-red);
+            border: 1px solid var(--soft-red);
+        }
+
+        .status-concluido {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: var(--soft-green);
+            border: 1px solid var(--soft-green);
+        }
+
+        .status-processando {
+            background-color: rgba(139, 92, 246, 0.2);
+            color: var(--soft-purple);
+            border: 1px solid var(--soft-purple);
+        }
+
+        .status-enviado {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: var(--soft-green);
+            border: 1px solid var(--soft-green);
+        }
+
+        .status-entregue {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: var(--soft-blue);
+            border: 1px solid var(--soft-blue);
+        }
+
+        /* Controles */
+        .status-select {
+            background: rgba(30, 30, 30, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            border-radius: 5px;
+            color: white;
+            padding: 0.3rem;
+            font-family: var(--font-body);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .status-select:focus {
+            outline: none;
+            border-color: var(--soft-blue);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+        }
+
+        .update-status-btn {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            color: var(--soft-blue);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+        }
+
+        .update-status-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .view-details-btn {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            color: var(--soft-purple);
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+        }
+
+        .view-details-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        /* Conteúdo das abas */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Loading e mensagens de erro */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--light-gray);
+            font-size: 1.2rem;
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: var(--soft-red);
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+        }
+
+        /* Modal de confirmação */
+        .confirmation-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .confirmation-modal-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            border-radius: 10px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .confirmation-modal-icon {
+            font-size: 2.5rem;
+            color: var(--soft-blue);
+            margin-bottom: 1rem;
+        }
+
+        .confirmation-modal-title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--soft-blue);
+            margin-bottom: 1rem;
+        }
+
+        .confirmation-modal-message {
+            color: var(--light-gray);
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .confirmation-modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .confirmation-modal-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            font-family: var(--font-body);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .confirmation-modal-btn-confirm {
+            background: var(--soft-blue);
+            color: var(--primary-black);
+        }
+
+        .confirmation-modal-btn-confirm:hover {
+            background: #2563eb;
+        }
+
+        .confirmation-modal-btn-cancel {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--soft-red);
+            border: 1px solid var(--soft-red);
+        }
+
+        .confirmation-modal-btn-cancel:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        /* Modal de detalhes do pedido */
+        .order-details-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .order-details-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            border-radius: 10px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(139, 92, 246, 0.5);
+        }
+
+        .order-details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .order-details-title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--soft-purple);
+        }
+
+        .order-details-close {
+            background: none;
+            border: none;
+            color: var(--light-gray);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .order-details-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .order-details-section-title {
+            font-family: var(--font-display);
+            color: var(--soft-purple);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .order-details-items {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .order-details-items th {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--soft-purple);
+            padding: 0.8rem;
+            text-align: left;
+        }
+
+        .order-details-items td {
+            padding: 0.8rem;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        .order-details-items tr:last-child td {
+            border-bottom: none;
+        }
+
+        .order-details-summary {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .order-details-summary-table {
+            width: 300px;
+            border-collapse: collapse;
+        }
+
+        .order-details-summary-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        .order-details-summary-table tr:last-child td {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .admin-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .admin-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            .admin-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .admin-table th, 
+            .admin-table td {
+                padding: 0.8rem;
+                font-size: 0.9rem;
+            }
+
+            .appointment-client,
+            .order-client,
+            .appointment-artist {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.3rem;
+            }
+
+            .admin-actions {
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-container {
+                padding: 1rem;
+            }
+
+            .admin-header h1 {
+                font-size: 2rem;
+            }
+
+            .admin-table {
+                font-size: 0.8rem;
+            }
+
+            .admin-tab {
+                padding: 0.5rem 1rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+  
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <img src="../img/Logo.png" alt="Raven Studio Logo" class="brand-logo">
+                <span class="brand-text">RAVEN     </span>
+            </a>
+
+            <ul class="nav-menu" id="navMenu">
+     <li><a href="../pages/home.html" class="nav-link active"><i class="fas fa-home"></i> Início</a></li>
+                <li><a href="../pages/loja.html"  class="nav-link"><i class="fas fa-store"></i> Loja</a></li>
+                <li><a href="../pages/artists.html"  class="nav-link"><i class="fas fa-star"></i> Artistas</a></li>
+                <li ><a href="../pages/contato.html" class="nav-link"><i class="fas fa-envelope"></i> Contato</a></li>
+                <li ><a href="../pages/blog.html" class="nav-link active"><i class="fas fa-blog"></i> Blog</a></li>
+                <li ><a href="../pages/game.html"  class="nav-link"><i class="fas fa-gamepad"></i>Game</a></li>
+                <li > <a href="../pages/carrinho.html" class="nav-icon cart-icon" aria-label="Carrinho de Compras">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </a></li>
+            </ul>
+
+            <div class="nav-icons">
+               
+               
+               <a href="../pages/user.html" id="user-nav-link" class="nav-icon user-icon">
+    <i class="fas fa-user-circle" id="nav-user-icon"></i>
+    <img src="" class="nav-user-avatar" id="nav-user-avatar" style="display: none;">
+</a>
+      
+            </div>
+
+            <button class="nav-toggle" id="navToggle" aria-label="Abrir Menu de Navegação">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+</header>
+
+
+<div class="admin-header">
+    <div class="admin-brand">
+        <img src="../img/Logo.png" alt="Raven Studio" class="admin-logo">
+        <h1>Painel de Administração</h1>
+    </div>
+    <p>Bem-vindo, Raven Studio</p>
+</div>
+
+<main class="admin-container">
+    <div class="admin-header">
+        <h1>Gerenciamento</h1>
+        <p>Visualize e gerencie agendamentos e pedidos</p>
+    </div>
+
+    <div class="admin-tabs">
+        <div class="admin-tab active" data-tab="appointments">Agendamentos</div>
+        <div class="admin-tab" data-tab="orders">Pedidos</div>
+    </div>
+
+    <!-- Conteúdo dos Agendamentos -->
+    <div id="appointments-content" class="tab-content active">
+        <div id="appointments-container">
+            <div class="loading">
+                <i class="fas fa-spinner"></i> Carregando agendamentos...
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo dos Pedidos -->
+    <div id="orders-content" class="tab-content">
+        <div id="orders-container">
+            <div class="loading">
+                <i class="fas fa-spinner"></i> Carregando pedidos...
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal de confirmação -->
+<div class="confirmation-modal" id="confirmationModal">
+    <div class="confirmation-modal-content">
+        <div class="confirmation-modal-icon">
+            <i class="fas fa-exclamation-circle"></i>
+        </div>
+        <h3 class="confirmation-modal-title">Confirmar Alteração</h3>
+        <p class="confirmation-modal-message" id="confirmationMessage">Tem certeza que deseja alterar o status?</p>
+        <div class="confirmation-modal-buttons">
+            <button class="confirmation-modal-btn confirmation-modal-btn-cancel" id="cancelUpdateBtn">Cancelar</button>
+            <button class="confirmation-modal-btn confirmation-modal-btn-confirm" id="confirmUpdateBtn">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de detalhes do pedido -->
+<div class="order-details-modal" id="orderDetailsModal">
+    <div class="order-details-content">
+        <div class="order-details-header">
+            <h3 class="order-details-title">Detalhes do Pedido <span id="orderDetailsId"></span></h3>
+            <button class="order-details-close" id="closeDetailsBtn">&times;</button>
+        </div>
+        
+        <div class="order-details-section">
+            <h4 class="order-details-section-title">Informações do Cliente</h4>
+            <div id="orderDetailsClient"></div>
+        </div>
+        
+        <div class="order-details-section">
+            <h4 class="order-details-section-title">Endereço de Entrega</h4>
+            <div id="orderDetailsAddress"></div>
+        </div>
+        
+        <div class="order-details-section">
+            <h4 class="order-details-section-title">Itens do Pedido</h4>
+            <table class="order-details-items" id="orderDetailsItems">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Quantidade</th>
+                        <th>Preço Unitário</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody id="orderDetailsItemsBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="order-details-summary">
+            <table class="order-details-summary-table">
+                <tr>
+                    <td>Subtotal:</td>
+                    <td id="orderSubtotal">R$ 0,00</td>
+                </tr>
+                <tr>
+                    <td>Frete:</td>
+                    <td id="orderFrete">R$ 0,00</td>
+                </tr>
+                <tr>
+                    <td>Desconto:</td>
+                    <td id="orderDiscount">R$ 0,00</td>
+                </tr>
+                <tr>
+                    <td>Total:</td>
+                    <td id="orderTotal">R$ 0,00</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="order-details-section">
+            <h4 class="order-details-section-title">Informações Adicionais</h4>
+            <p><strong>Método de Pagamento:</strong> <span id="orderPaymentMethod"></span></p>
+            <p><strong>Status:</strong> <span id="orderStatus"></span></p>
+            <p><strong>Data do Pedido:</strong> <span id="orderDate"></span></p>
+            <p id="orderCouponInfo" style="display: none;"><strong>Cupom:</strong> <span id="orderCoupon"></span></p>
+        </div>
+    </div>
+</div>
+
+<script src="../js/navbar.js"></script>
+<script>
+    // Verificar se o usuário é admin
+    document.addEventListener('DOMContentLoaded', () => {
+        const userData = localStorage.getItem('ravenStudioCurrentUser');
+        
+        if (!userData) {
+            window.location.href = '../pages/login.html';
+            return;
+        }
+        
+        const user = JSON.parse(userData);
+        
+        if (!user.isAdmin) {
+            window.location.href = '../pages/login.html';
+            return;
+        }
+        
+        // Se chegou aqui, é admin - pode carregar o conteúdo
+        setupTabs();
+        loadAppointments();
+    });
+
+    // Token de autenticação do admin
+    const ADMIN_TOKEN = 'admin_raven_studio_token';
+    
+    // Variáveis para armazenar o item sendo modificado
+    let currentItemId = null;
+    let newStatus = null;
+    let currentItemType = null; // 'appointment' ou 'order'
+    let allOrders = [];
+
+    // Configurar as abas
+    function setupTabs() {
+        const tabs = document.querySelectorAll('.admin-tab');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remover classe active de todas as abas e conteúdos
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Adicionar classe active à aba clicada
+                tab.classList.add('active');
+                
+                // Mostrar o conteúdo correspondente
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-content`).classList.add('active');
+                
+                // Carregar os dados se necessário
+                if (tabId === 'orders' && allOrders.length === 0) {
+                    loadOrders();
+                }
+            });
+        });
+    }
+
+    // Função para carregar os agendamentos
+    async function loadAppointments() {
+        const container = document.getElementById('appointments-container');
+        
+        try {
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Carregando agendamentos...</div>';
+            
+            const response = await fetch('http://localhost/trabalhofinal/finalmente/api/admin-appointments.php', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${ADMIN_TOKEN}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                renderAppointments(data.appointments);
+            } else {
+                throw new Error(data.message || 'Erro ao carregar agendamentos');
+            }
+        } catch (error) {
+            console.error('Erro:', error);
+            container.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-triangle"></i> ${error.message}</div>`;
+        }
+    }
+
+    // Função para carregar os pedidos
+async function loadOrders() {
+    const container = document.getElementById('orders-container');
+    
+    try {
+        container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Carregando pedidos...</div>';
+        
+        const response = await fetch('http://localhost/trabalhofinal/finalmente/api/admin-orders.php', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${ADMIN_TOKEN}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        // Verifique se a resposta é OK (status 200-299)
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => null);
+            throw new Error(errorData?.message || `Erro HTTP: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            allOrders = data.orders;
+            renderOrders(data.orders);
+        } else {
+            throw new Error(data.message || 'Erro ao carregar pedidos');
+        }
+    } catch (error) {
+        console.error('Erro detalhado:', error);
+        container.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-triangle"></i> ${error.message}</div>`;
+    }
+}
+
+    // Função para renderizar os agendamentos na tabela
+    function renderAppointments(appointments) {
+        const container = document.getElementById('appointments-container');
+        
+        if (appointments.length === 0) {
+            container.innerHTML = '<div class="error-message">Nenhum agendamento encontrado.</div>';
+            return;
+        }
+        
+        let html = `
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Artista</th>
+                        <th>Data/Horário</th>
+                        <th>Estilo</th>
+                        <th>Orçamento</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        appointments.forEach(appointment => {
+            // Formatar data
+            const dateObj = new Date(appointment.preferred_date1 + 'T' + appointment.preferred_time1);
+            const formattedDate = dateObj.toLocaleDateString('pt-BR');
+            const formattedTime = appointment.preferred_time1.substring(0, 5);
+            
+            // Determinar classe de status
+            let statusClass = '';
+            switch (appointment.status.toLowerCase()) {
+                case 'pendente':
+                    statusClass = 'status-pendente';
+                    break;
+                case 'confirmado':
+                    statusClass = 'status-confirmado';
+                    break;
+                case 'cancelado':
+                    statusClass = 'status-cancelado';
+                    break;
+                case 'concluído':
+                    statusClass = 'status-concluido';
+                    break;
+                default:
+                    statusClass = 'status-pendente';
+            }
+            
+            // Gerar iniciais do cliente
+            const firstName = appointment.first_name || '';
+            const lastName = appointment.last_name || '';
+            const initials = (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+            
+            html += `
+                <tr>
+                    <td><span class="appointment-id">#${appointment.id}</span></td>
+                    <td>
+                        <div class="appointment-client">
+                            <div class="appointment-client-avatar">${initials}</div>
+                            <div class="appointment-client-info">
+                                <span class="appointment-client-name">${firstName} ${lastName}</span>
+                                <span class="appointment-client-contact">${appointment.email}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="appointment-artist">
+                            ${appointment.artist_image ? 
+                                `<div class="appointment-artist-avatar">
+                                    <img src="${appointment.artist_image}" alt="${appointment.artist_name}">
+                                </div>` : 
+                                `<div class="appointment-artist-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>`
+                            }
+                            <span>${appointment.artist_name}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="appointment-datetime">
+                            <span class="appointment-date">${formattedDate}</span>
+                            <span class="appointment-time">${formattedTime}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="appointment-style">${appointment.tattoo_style}</span>
+                    </td>
+                    <td>
+                        <span class="appointment-budget">R$ ${parseFloat(appointment.budget).toFixed(2)}</span>
+                    </td>
+                    <td>
+                        <span class="status ${statusClass}">${appointment.status}</span>
+                    </td>
+                    <td>
+                        <div class="admin-actions">
+                            <select class="status-select" data-appointment-id="${appointment.id}">
+                                <option value="Pendente" ${appointment.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                                <option value="Confirmado" ${appointment.status === 'Confirmado' ? 'selected' : ''}>Confirmado</option>
+                                <option value="Cancelado" ${appointment.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+                                <option value="Concluído" ${appointment.status === 'Concluído' ? 'selected' : ''}>Concluído</option>
+                            </select>
+                            <button class="update-status-btn" data-appointment-id="${appointment.id}" data-item-type="appointment">
+                                <i class="fas fa-save"></i> Atualizar
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        html += `
+                </tbody>
+            </table>
+        `;
+        
+        container.innerHTML = html;
+        
+        // Adicionar event listeners aos botões de atualização
+        document.querySelectorAll('.update-status-btn[data-item-type="appointment"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const appointmentId = this.getAttribute('data-appointment-id');
+                const select = document.querySelector(`.status-select[data-appointment-id="${appointmentId}"]`);
+                const selectedStatus = select.value;
+                
+                currentItemType = 'appointment';
+                showConfirmationModal(appointmentId, selectedStatus);
+            });
+        });
+    }
+
+    // Função para renderizar os pedidos na tabela
+    function renderOrders(orders) {
+        const container = document.getElementById('orders-container');
+        
+        if (orders.length === 0) {
+            container.innerHTML = '<div class="error-message">Nenhum pedido encontrado.</div>';
+            return;
+        }
+        
+        let html = `
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Data</th>
+                        <th>Itens</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        orders.forEach(order => {
+            // Formatar data
+            const dateObj = new Date(order.order_date);
+            const formattedDate = dateObj.toLocaleDateString('pt-BR');
+            const formattedTime = dateObj.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+            
+            // Determinar classe de status
+            let statusClass = '';
+            switch (order.status.toLowerCase()) {
+                case 'pendente':
+                    statusClass = 'status-pendente';
+                    break;
+                case 'processando':
+                    statusClass = 'status-processando';
+                    break;
+                case 'cancelado':
+                    statusClass = 'status-cancelado';
+                    break;
+                case 'enviado':
+                    statusClass = 'status-enviado';
+                    break;
+                case 'entregue':
+                    statusClass = 'status-entregue';
+                    break;
+                default:
+                    statusClass = 'status-pendente';
+            }
+            
+            // Gerar iniciais do cliente
+            const firstName = order.first_name || '';
+            const lastName = order.last_name || '';
+            const initials = (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+            
+            // Calcular total com desconto e frete
+            const totalWithDiscount = (order.total_price - (order.discount_amount || 0)).toFixed(2);
+            
+            html += `
+                <tr>
+                    <td><span class="order-id">#${order.id}</span></td>
+                    <td>
+                        <div class="order-client">
+                            <div class="order-client-avatar">${initials}</div>
+                            <div class="order-client-info">
+                                <span class="order-client-name">${firstName} ${lastName}</span>
+                                <span class="order-client-contact">${order.email}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="order-date">
+                            <span class="order-date-value">${formattedDate}</span>
+                            <span class="order-time">${formattedTime}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span>${order.item_count} item(s)</span>
+                    </td>
+                    <td>
+                        <span class="order-total">R$ ${totalWithDiscount}</span>
+                    </td>
+                    <td>
+                        <span class="status ${statusClass}">${order.status}</span>
+                    </td>
+                    <td>
+                        <div class="admin-actions">
+                            <button class="view-details-btn" data-order-id="${order.id}">
+                                <i class="fas fa-eye"></i> Detalhes
+                            </button>
+                            <select class="status-select" data-order-id="${order.id}">
+                                <option value="Pendente" ${order.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                                <option value="Processando" ${order.status === 'Processando' ? 'selected' : ''}>Processando</option>
+                                <option value="Enviado" ${order.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
+                                <option value="Entregue" ${order.status === 'Entregue' ? 'selected' : ''}>Entregue</option>
+                                <option value="Cancelado" ${order.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+                            </select>
+                            <button class="update-status-btn" data-order-id="${order.id}" data-item-type="order">
+                                <i class="fas fa-save"></i> Atualizar
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        html += `
+                </tbody>
+            </table>
+        `;
+        
+        container.innerHTML = html;
+        
+        // Adicionar event listeners aos botões de atualização
+        document.querySelectorAll('.update-status-btn[data-item-type="order"]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const orderId = this.getAttribute('data-order-id');
+                const select = document.querySelector(`.status-select[data-order-id="${orderId}"]`);
+                const selectedStatus = select.value;
+                
+                currentItemType = 'order';
+                showConfirmationModal(orderId, selectedStatus);
+            });
+        });
+        
+        // Adicionar event listeners aos botões de detalhes
+        document.querySelectorAll('.view-details-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const orderId = this.getAttribute('data-order-id');
+                showOrderDetails(orderId);
+            });
+        });
+    }
+
+    // Função para mostrar detalhes do pedido
+// Função para mostrar detalhes do pedido
+function showOrderDetails(orderId) {
+    const order = allOrders.find(o => o.id == orderId);
+    if (!order) {
+        console.error('Pedido não encontrado:', orderId);
+        return;
+    }
+
+    // Preencher informações básicas
+    document.getElementById('orderDetailsId').textContent = `#${order.id}`;
+    
+    // Informações do cliente
+    const clientInfo = `
+        <p><strong>Nome:</strong> ${order.first_name} ${order.last_name}</p>
+        <p><strong>Email:</strong> ${order.email}</p>
+        <p><strong>Telefone:</strong> ${order.phone || 'Não informado'}</p>
+    `;
+    document.getElementById('orderDetailsClient').innerHTML = clientInfo;
+    
+    // Endereço de entrega - tratamento seguro para JSON
+    let deliveryAddress = {};
+    try {
+        deliveryAddress = typeof order.delivery_address === 'string' ? 
+            JSON.parse(order.delivery_address) : 
+            order.delivery_address || {};
+    } catch (e) {
+        console.error('Erro ao parsear endereço:', e);
+        deliveryAddress = {};
+    }
+    
+    const addressInfo = `
+        <p>${deliveryAddress.rua || ''}, ${deliveryAddress.numero || ''}</p>
+        ${deliveryAddress.complemento ? `<p>${deliveryAddress.complemento}</p>` : ''}
+        <p>${deliveryAddress.bairro || ''}</p>
+        <p>${deliveryAddress.cidade || ''} - ${deliveryAddress.estado || ''}</p>
+        <p>CEP: ${deliveryAddress.cep || ''}</p>
+    `;
+    document.getElementById('orderDetailsAddress').innerHTML = addressInfo;
+    
+    // Itens do pedido
+    const itemsBody = document.getElementById('orderDetailsItemsBody');
+    itemsBody.innerHTML = '';
+    
+    // Verificar se order.items existe e é um array
+    if (!order.items || !Array.isArray(order.items)) {
+        console.error('Itens do pedido não encontrados ou formato inválido:', order.items);
+        order.items = []; // Define como array vazio para evitar erros
+    }
+
+    order.items.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${item.product_name}</td>
+            <td>${item.quantity}</td>
+            <td>R$ ${parseFloat(item.price || 0).toFixed(2)}</td>
+            <td>R$ ${(parseInt(item.quantity) * (parseFloat(item.price) || 0)).toFixed(2)}</td>
+        `;
+        itemsBody.appendChild(row);
+    });
+    
+    // Calcular valores totais
+    const subtotal = order.items.reduce((sum, item) => {
+        const itemPrice = parseFloat(item.price) || 0;
+        const itemQuantity = parseInt(item.quantity) || 0;
+        return sum + (itemPrice * itemQuantity);
+    }, 0);
+    
+    const frete = parseFloat(order.frete) || 0;
+    const discount = parseFloat(order.discount_amount) || 0;
+    const total = subtotal + frete - discount;
+    
+    document.getElementById('orderSubtotal').textContent = `R$ ${subtotal.toFixed(2)}`;
+    document.getElementById('orderFrete').textContent = `R$ ${frete.toFixed(2)}`;
+    document.getElementById('orderDiscount').textContent = `R$ ${discount.toFixed(2)}`;
+    document.getElementById('orderTotal').textContent = `R$ ${total.toFixed(2)}`;
+    
+    // Informações adicionais
+    document.getElementById('orderPaymentMethod').textContent = order.payment_method || 'Não especificado';
+    document.getElementById('orderStatus').textContent = order.status || 'Pendente';
+    
+    // Formatar data corretamente
+    const orderDate = order.order_date ? new Date(order.order_date) : new Date();
+    document.getElementById('orderDate').textContent = orderDate.toLocaleString('pt-BR');
+    
+    // Cupom (se aplicável)
+    const couponInfo = document.getElementById('orderCouponInfo');
+    if (order.coupon_code) {
+        document.getElementById('orderCoupon').textContent = 
+            `${order.coupon_code} (R$ ${discount.toFixed(2)} de desconto)`;
+        couponInfo.style.display = 'block';
+    } else {
+        couponInfo.style.display = 'none';
+    }
+    
+    // Mostrar modal
+    document.getElementById('orderDetailsModal').style.display = 'flex';
+}
+
+
+    // Função para mostrar o modal de confirmação
+    function showConfirmationModal(itemId, status) {
+        currentItemId = itemId;
+        newStatus = status;
+        
+        const modal = document.getElementById('confirmationModal');
+        const message = document.getElementById('confirmationMessage');
+        
+        const itemType = currentItemType === 'appointment' ? 'agendamento' : 'pedido';
+        message.textContent = `Tem certeza que deseja alterar o status do ${itemType} #${itemId} para "${status}"?`;
+        
+        modal.style.display = 'flex';
+    }
+
+    // Função para esconder o modal de confirmação
+    function hideConfirmationModal() {
+        const modal = document.getElementById('confirmationModal');
+        modal.style.display = 'none';
+    }
+
+    // Função para atualizar o status
+    async function updateStatus(itemId, status) {
+        try {
+            let endpoint = '';
+            let body = {};
+            
+            if (currentItemType === 'appointment') {
+                endpoint = 'admin-appointments.php';
+                body = {
+                    action: 'update_status',
+                    appointmentId: itemId,
+                    status: status
+                };
+            } else {
+                endpoint = 'admin-orders.php';
+                body = {
+                    action: 'update_status',
+                    orderId: itemId,
+                    status: status
+                };
+            }
+            
+            const response = await fetch(`http://localhost/trabalhofinal/finalmente/api/${endpoint}`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${ADMIN_TOKEN}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(body)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                // Recarregar os dados apropriados
+                if (currentItemType === 'appointment') {
+                    loadAppointments();
+                } else {
+                    loadOrders();
+                }
+                
+                // Mostrar notificação de sucesso
+                showNotification('Status atualizado com sucesso!', 'success');
+            } else {
+                throw new Error(data.message || 'Erro ao atualizar status');
+            }
+        } catch (error) {
+            console.error('Erro:', error);
+            showNotification(`Erro: ${error.message}`, 'error');
+        }
+    }
+
+    // Função para mostrar notificações
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'error' ? 'rgba(239, 68, 68, 0.9)' : 'rgba(34, 197, 94, 0.9)'};
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.2rem;
+            animation: slideIn 0.3s ease-out;
+        `;
+        notification.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i> ${message}`;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease-out';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    // Event listeners
+    document.getElementById('confirmUpdateBtn').addEventListener('click', () => {
+        hideConfirmationModal();
+        updateStatus(currentItemId, newStatus);
+    });
+
+    document.getElementById('cancelUpdateBtn').addEventListener('click', hideConfirmationModal);
+    
+    document.getElementById('closeDetailsBtn').addEventListener('click', () => {
+        document.getElementById('orderDetailsModal').style.display = 'none';
+    });
+</script>
+</body>
+</html>
